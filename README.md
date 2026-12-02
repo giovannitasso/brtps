@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="man/figures/logo.png" alt="brtps logo" width="220">
+</p>
+
 # brtps: Bayesian Regularized Thin Plate Splines
 
 <!-- badges: start -->
