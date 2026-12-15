@@ -1,0 +1,22 @@
+citHeader("To cite brtps in publications, please cite the regTPS paper:")
+
+bibentry(
+  bibtype = "Article",
+  title = "{regTPS}: a novel approach to approximate a {G}aussian random field for {B}ayesian spatial modeling",
+  author = c(person("Joaquin", "Cavieres"), person("Sebastian", "Krumscheid")),
+  journal = "Statistics and Computing",
+  year = "2026",
+  volume = "36",
+  pages = "261",
+  doi = "10.1007/s11222-026-10990-x",
+  textVersion = paste(
+    "Cavieres, J. and Krumscheid, S. (2026).",
+    "regTPS: a novel approach to approximate a Gaussian random field for",
+    "Bayesian spatial modeling. Statistics and Computing, 36, 261.",
+    "doi:10.1007/s11222-026-10990-x"
+  )
+)
+
+citFooter("The software itself can be cited as:")
+
+citation(auto = meta)
