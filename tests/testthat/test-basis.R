@@ -58,12 +58,43 @@ test_that("the centring constraint removes the constant from the null space", {
 
 test_that("invalid inputs give clear errors", {
   loc <- paper_locations(1)
-  expect_error(regtps_basis(loc$s1, loc$s2, k = 60), "larger than the number of distinct")
+  expect_error(regtps_basis(loc$s1, loc$s2, k = 60), "smaller than the number of distinct")
+  expect_error(regtps_basis(loc$s1, loc$s2, k = 50), "smaller than the number of distinct")
   expect_error(regtps_basis(loc$s1, loc$s2, k = 40, m_trunc = 2), "fewer components")
   expect_error(regtps_basis(loc$s1, loc$s2, k = 40, m_trunc = 50), "larger than the basis")
   expect_error(regtps_basis(loc$s1, loc$s2[-1]), "same length")
   expect_error(regtps_s(s1), "both coordinates")
   expect_error(regtps_s(s1, s2, k_s = 2.5), "whole number")
-  expect_error(regtps_s(s1, s2, m_s_trunc = 1.5), "proportion")
+  expect_error(regtps_s(s1, s2, m_s_trunc = 1.5), "between 0.5 and 1")
+  expect_error(regtps_s(s1, s2, m_s_trunc = 0.3), "between 0.5 and 1")
+  expect_error(regtps_s(s1, s2, alpha_ref = -1), "positive")
   expect_error(regtps_s(s1, s2, center = "yes"), "NULL, TRUE or FALSE")
+})
+
+test_that("the truncation keeps at least the null space plus 5 components", {
+  loc <- paper_locations(1)
+  b <- regtps_basis(loc$s1, loc$s2, k = 20, m_trunc = 0.5)
+  expect_gte(b$M, 3 + 5)
+  b_c <- regtps_basis(loc$s1, loc$s2, k = 20, m_trunc = 0.5, center = TRUE)
+  expect_gte(b_c$M, 2 + 5)
+})
+
+test_that("a larger alpha_ref keeps fewer components", {
+  loc <- paper_locations(3)
+  M <- vapply(c(1, 10, 100), function(a) {
+    regtps_basis(loc$s1, loc$s2, k = 148, m_trunc = 0.95, alpha_ref = a)$M
+  }, numeric(1))
+  expect_true(all(diff(M) <= 0))
+  expect_equal(regtps_basis(loc$s1, loc$s2, k = 148, m_trunc = 0.95)$M, 107)
+})
+
+test_that("the defaults follow the authors' code", {
+  loc <- paper_locations(2)
+  b <- regtps_basis(loc$s1, loc$s2)
+  expect_equal(b$k, floor(0.95 * 100))
+  expect_equal(b$m_trunc, 0.95)
+  expect_equal(b$alpha_ref, 1)
+  m <- regtps_s(s1, s2)
+  expect_equal(m$m_s_trunc, 0.95)
+  expect_equal(m$alpha_ref, 1)
 })

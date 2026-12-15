@@ -3,8 +3,8 @@ Type: Package
 Title: Bayesian Regularized Thin Plate Splines for Spatial Data
 Version: 0.0.0.9000
 Authors@R: c(
-    person("Joaquin", "Cavieres", , "joaquin.cavieres@imng.uni-stuttgart.de",
-           role = c("aut", "cre")),
+    person("Joaquin", "Cavieres", , "j.cavieres.g@gmail.com",
+           role = c("aut", "cre"), comment = c(ORCID = "0000-0001-8443-572X")),
     person("Giovanni", "Tasso", role = "aut")
   )
 Description: Fits Bayesian spatial regression models in which the spatial

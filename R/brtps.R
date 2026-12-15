@@ -119,6 +119,7 @@ brtps <- function(formula, data, model, family = gaussian(), priors = brtps_prio
     pri$tmb
   )
   init <- initial_values(y, X, offset, fam, built)
+  tmb_data <- c(tmb_data, likelihood_data(fam, y, X, offset, built$tmb_data$Phi, init$beta))
   obj <- TMB::MakeADFun(data = tmb_data, parameters = init, random = "z_tilde",
                         DLL = "brtps", silent = silent)
 
@@ -160,6 +161,20 @@ brtps <- function(formula, data, model, family = gaussian(), priors = brtps_prio
     ),
     class = "brtps"
   )
+}
+
+# Sufficient statistics for the gaussian likelihood (see src/brtps/families.hpp).
+# Other families get empty placeholders and use the linear predictor directly.
+likelihood_data <- function(family, y, X, offset, Phi, beta0) {
+  if (!isTRUE(family$sufficient_stats)) {
+    return(list(gaussian_ss = 0L, DtD = matrix(0, 0, 0), Dtr0 = numeric(0),
+                r0tr0 = 0, theta0 = numeric(0)))
+  }
+  D <- cbind(X, Phi)
+  theta0 <- c(beta0, rep(0, ncol(Phi)))
+  r0 <- (y - offset) - drop(D %*% theta0)
+  list(gaussian_ss = 1L, DtD = crossprod(D), Dtr0 = drop(crossprod(D, r0)),
+       r0tr0 = sum(r0^2), theta0 = theta0)
 }
 
 initial_values <- function(y, X, offset, family, built) {
@@ -217,12 +232,12 @@ check_count <- function(x, name, zero = FALSE) {
                 ".", call. = FALSE)
 }
 
-# The default prior on sigma from the paper assumes a unit-scale response.
+# The default prior on sigma assumes a response on a scale of about one.
 check_sigma_scale <- function(priors, family, y) {
   if (!"sigma" %in% family$phi_names || "sigma" %in% names(priors)) return(invisible())
-  if (sd(y) > 2.5) {
-    message("Note: the default prior for sigma, prior_pc(u = 0.5, prob = 0.05), ",
-            "assumes a response on a unit scale but sd(y) = ", signif(sd(y), 3),
+  if (sd(y) > 5) {
+    message("Note: the default prior for sigma, prior_pc(u = 1, prob = 0.05), ",
+            "assumes a response on a scale of about one but sd(y) = ", signif(sd(y), 3),
             ". Consider brtps_priors(sigma = prior_pc(u = ", signif(sd(y), 2),
             ", prob = 0.05)) or rescaling y.")
   }

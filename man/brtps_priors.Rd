@@ -15,7 +15,8 @@ family:
 \item \code{alpha}: the regTPS regularization parameter \eqn{\alpha} (default
 \code{prior_lognormal(0, 1)}, as in the paper).
 \item \code{sigma}: the residual standard deviation of the gaussian family
-(default \code{prior_pc(u = 0.5, prob = 0.05)}, the PC prior of the paper).
+(default \code{prior_pc(u = 1, prob = 0.05)}, the PC prior used in the
+authors' code; the paper's simulations use \code{u = 0.5}).
 }}
 }
 \value{
@@ -26,14 +27,16 @@ A list of class \code{brtps_priors}.
 not set keeps its default, so you only list what you want to change.
 }
 \details{
-The defaults follow Cavieres and Krumscheid (2026). The prior on
-\code{sigma} assumes a response on a scale where a noise standard deviation
-above 0.5 is unlikely; for other scales change \code{u} (for example to the
-standard deviation of the response).
+The defaults follow Cavieres and Krumscheid (2026) and the
+authors' code. The prior on \code{sigma} assumes a response on a scale where a
+noise standard deviation above 1 is unlikely; for other scales change \code{u}
+(for example to the standard deviation of the response). For the
+regression coefficients the default is flat (uniform); \code{prior_normal(0, 1)}
+is a common alternative when covariates are standardized.
 }
 \examples{
-brtps_priors(sigma = prior_pc(u = 1, prob = 0.05),
-             beta = prior_normal(0, 10))
+brtps_priors(sigma = prior_pc(u = 0.5, prob = 0.05),
+             beta = prior_normal(0, 1))
 }
 \seealso{
 \code{\link[=prior_pc]{prior_pc()}} and the other prior constructors.
