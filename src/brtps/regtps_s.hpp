@@ -8,6 +8,9 @@
 // observed locations and v (length M) the matching eigenvalues of the TPS
 // penalty matrix S, with v_k = 0 for the polynomial null space. Both are
 // computed in R (regtps_basis()).
+//
+// For the gaussian family the likelihood is evaluated through sufficient
+// statistics (gaussian_ss = 1), computed in R; see families.hpp.
 
 #ifndef BRTPS_REGTPS_S_HPP
 #define BRTPS_REGTPS_S_HPP
@@ -27,6 +30,12 @@ Type regtps_s(objective_function<Type>* obj)
   DATA_VECTOR(v);
   DATA_INTEGER(family);
 
+  DATA_INTEGER(gaussian_ss);  // 1: gaussian likelihood via sufficient statistics
+  DATA_MATRIX(DtD);           // D'D with D = [X, Phi]
+  DATA_VECTOR(Dtr0);          // D'r0
+  DATA_SCALAR(r0tr0);         // r0'r0
+  DATA_VECTOR(theta0);        // reference value of (beta, z)
+
   DATA_IVECTOR(prior_beta_code);
   DATA_MATRIX(prior_beta_par);    // one row per coefficient: p1, p2, p3
   DATA_INTEGER(prior_alpha_code);
@@ -43,11 +52,21 @@ Type regtps_s(objective_function<Type>* obj)
   // regTPS field -------------------------------------------------------------
   Type alpha = exp(log_alpha);
   vector<Type> z = z_tilde / sqrt(Type(1) + alpha * v);
-  vector<Type> eta = X * beta + offset + Phi * z;
 
   // Negative log posterior ---------------------------------------------------
   Type nll = Type(0);
-  nll -= brtps::family_loglik(y, eta, log_phi, size, family);
+  if (gaussian_ss == 1) {
+    int p = beta.size();
+    int M = z.size();
+    vector<Type> theta(p + M);
+    for (int j = 0; j < p; j++) theta(j) = beta(j);
+    for (int k = 0; k < M; k++) theta(p + k) = z(k);
+    nll -= brtps::gaussian_loglik_ss(theta, theta0, DtD, Dtr0, r0tr0,
+                                     Type(y.size()), log_phi(0));
+  } else {
+    vector<Type> eta = X * beta + offset + Phi * z;
+    nll -= brtps::family_loglik(y, eta, log_phi, size, family);
+  }
   nll -= dnorm(z_tilde, Type(0), Type(1), true).sum();
 
   for (int j = 0; j < beta.size(); j++) {
@@ -65,7 +84,6 @@ Type regtps_s(objective_function<Type>* obj)
   }
 
   REPORT(z);
-  REPORT(eta);
   return nll;
 }
 

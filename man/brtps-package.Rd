@@ -37,7 +37,7 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Joaquin Cavieres \email{joaquin.cavieres@imng.uni-stuttgart.de}
+\strong{Maintainer}: Joaquin Cavieres \email{j.cavieres.g@gmail.com} (\href{https://orcid.org/0000-0001-8443-572X}{ORCID})
 
 Authors:
 \itemize{

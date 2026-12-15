@@ -98,6 +98,6 @@ test_that("brtps() validates its inputs", {
 test_that("a large-scale response triggers a note about the sigma prior", {
   dat <- brtps_sim
   dat$y <- dat$y * 20
-  expect_message(fit_lap(data = dat), "unit scale")
+  expect_message(fit_lap(data = dat), "scale of about one")
   expect_no_message(fit_lap(data = dat, priors = brtps_priors(sigma = prior_pc(20, 0.05))))
 })

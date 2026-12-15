@@ -4,7 +4,7 @@
 \alias{regtps_s}
 \title{Spatial regTPS component}
 \usage{
-regtps_s(s1, s2, k_s = NULL, m_s_trunc = 0.99, center = NULL)
+regtps_s(s1, s2, k_s = NULL, m_s_trunc = 0.95, alpha_ref = 1, center = NULL)
 }
 \arguments{
 \item{s1, s2}{Spatial coordinates. Usually the (unquoted) names of two
@@ -12,16 +12,22 @@ columns of \code{data} in \code{\link[=brtps]{brtps()}}; a character string or a
 also works. Use column names if you want to call \code{\link[=predict.brtps]{predict.brtps()}} on new
 locations.}
 
-\item{k_s}{Number of thin plate spline basis functions (\code{K} in the paper,
-\code{k} in \code{\link[mgcv:s]{mgcv::s()}}). It must not exceed the number of distinct locations.
-The default, \code{NULL}, uses \code{min(floor(0.99 * n), 200)}, where \code{n} is the
-number of distinct locations (the paper uses \code{floor(0.99 * n)} for small
-data sets).}
+\item{k_s}{Number of thin plate spline basis functions (knots; \code{K} in the
+paper, \code{k} in \code{\link[mgcv:s]{mgcv::s()}}). It must be smaller than the number of distinct
+locations, for example 99 for 100 locations. The default, \code{NULL}, uses
+\code{min(floor(0.95 * n), 450)}, where \code{n} is the number of distinct
+locations: 95\% as in the authors' code, and at most 450 as in the
+large-sample scenarios of the paper (Sect. 4.1).}
 
-\item{m_s_trunc}{Truncation of the expansion. A number in \verb{(0, 1]} is the
-share of the total prior variance to retain (\eqn{\gamma} in eq. 39 of the
-paper), and an integer of 2 or more is the number of retained components
-\eqn{M} directly. Default \code{0.99}.}
+\item{m_s_trunc}{Truncation of the expansion: the share of the total prior
+variance to retain, \eqn{\gamma} in eq. 39 of the paper (\code{variance_threshold}
+in the authors' code), between 0.5 and 1. Default \code{0.95}. A whole number of
+2 or more is taken as the number of retained components \eqn{M} instead.}
+
+\item{alpha_ref}{Reference value \eqn{\alpha_{ref}} used only to choose the
+truncation (eq. A22): the prior variances are evaluated at
+\eqn{\alpha = \alpha_{ref} / \mathrm{median}(v_k > 0)}. The model still
+estimates its own \eqn{\alpha}. Default 1.}
 
 \item{center}{Identifiability between the formula intercept and the
 constant mode of the spline null space. \code{NULL} (default) applies a
@@ -45,12 +51,13 @@ eigenfunctions.
 With \code{m_s_trunc} as a proportion, \eqn{M} is the smallest number of
 components whose prior variances \eqn{\lambda_k = 1 / (1 + \alpha v_k)}
 add up to that share of the total, evaluated at
-\eqn{\alpha = 1 / \mathrm{median}(v_k > 0)} (eq. A22). With this rule and
-\code{center = FALSE} the package reproduces the truncation levels reported in
-Tables 1 and 3 of the paper.
+\eqn{\alpha = \alpha_{ref} / \mathrm{median}(v_k > 0)} (eq. A22), and never
+fewer than the null space plus 5 components, as in the authors' code. With
+this rule, \code{alpha_ref = 1} and \code{center = FALSE} the package reproduces the
+truncation levels reported in Tables 1 and 3 of the paper.
 }
 \examples{
-regtps_s(s1, s2, k_s = 100, m_s_trunc = 0.99)
+regtps_s(s1, s2, k_s = 100, m_s_trunc = 0.95)
 }
 \seealso{
 \code{\link[=regtps_basis]{regtps_basis()}} to inspect the basis and its spectrum.

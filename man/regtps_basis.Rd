@@ -4,7 +4,7 @@
 \alias{regtps_basis}
 \title{regTPS basis and spectrum}
 \usage{
-regtps_basis(s1, s2, k = NULL, m_trunc = 0.99, center = FALSE, alpha_ref = 1)
+regtps_basis(s1, s2, k = NULL, m_trunc = 0.95, center = FALSE, alpha_ref = 1)
 }
 \arguments{
 \item{s1, s2}{Numeric vectors of coordinates.}

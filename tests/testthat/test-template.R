@@ -1,6 +1,6 @@
 # The TMB template must equal the negative log posterior written out in R.
 
-make_obj <- function(priors) {
+make_obj <- function(priors, sufficient_stats = TRUE) {
   mod <- regtps_s(s1, s2, k_s = 40)
   built <- brtps:::build_model(mod, brtps_sim, TRUE)
   built <- brtps:::finish_model(mod, built, rep(TRUE, nrow(brtps_sim)))
@@ -13,6 +13,8 @@ make_obj <- function(priors) {
                 size = rep(1, n)),
            built$tmb_data, list(family = 0L), pri$tmb)
   init <- brtps:::initial_values(brtps_sim$y, X, rep(0, n), fam, built)
+  fam$sufficient_stats <- sufficient_stats
+  dat <- c(dat, brtps:::likelihood_data(fam, brtps_sim$y, X, rep(0, n), dat$Phi, init$beta))
   list(obj = TMB::MakeADFun(dat, init, DLL = "brtps", silent = TRUE), dat = dat)
 }
 
@@ -32,17 +34,20 @@ nll_r <- function(par, dat, log_prior_sigma, log_prior_logalpha, log_prior_beta)
 }
 
 expect_same_density <- function(priors, lp_sigma, lp_logalpha, lp_beta) {
-  o <- make_obj(priors)
-  set.seed(42)
-  for (r in 1:5) {
-    par <- o$obj$par + rnorm(length(o$obj$par), sd = 0.5)
-    expect_equal(unname(o$obj$fn(par)), unname(nll_r(par, o$dat, lp_sigma, lp_logalpha, lp_beta)),
-                 tolerance = 1e-10)
+  for (ss in c(TRUE, FALSE)) {          # sufficient statistics and direct form
+    o <- make_obj(priors, sufficient_stats = ss)
+    set.seed(42)
+    for (r in 1:5) {
+      par <- o$obj$par + rnorm(length(o$obj$par), sd = 0.5)
+      expect_equal(unname(o$obj$fn(par)),
+                   unname(nll_r(par, o$dat, lp_sigma, lp_logalpha, lp_beta)),
+                   tolerance = 1e-10)
+    }
   }
 }
 
-test_that("default priors (paper) match", {
-  rate <- -log(0.05) / 0.5
+test_that("default priors match", {
+  rate <- -log(0.05) / 1
   expect_same_density(brtps_priors(),
                       function(s) dexp(s, rate, log = TRUE),
                       function(la) dnorm(la, 0, 1, log = TRUE),

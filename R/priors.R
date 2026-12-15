@@ -10,19 +10,22 @@
 #'   * `alpha`: the regTPS regularization parameter \eqn{\alpha} (default
 #'     `prior_lognormal(0, 1)`, as in the paper).
 #'   * `sigma`: the residual standard deviation of the gaussian family
-#'     (default `prior_pc(u = 0.5, prob = 0.05)`, the PC prior of the paper).
+#'     (default `prior_pc(u = 1, prob = 0.05)`, the PC prior used in the
+#'     authors' code; the paper's simulations use `u = 0.5`).
 #'
-#' @details The defaults follow Cavieres and Krumscheid (2026). The prior on
-#'   `sigma` assumes a response on a scale where a noise standard deviation
-#'   above 0.5 is unlikely; for other scales change `u` (for example to the
-#'   standard deviation of the response).
+#' @details The defaults follow Cavieres and Krumscheid (2026) and the
+#'   authors' code. The prior on `sigma` assumes a response on a scale where a
+#'   noise standard deviation above 1 is unlikely; for other scales change `u`
+#'   (for example to the standard deviation of the response). For the
+#'   regression coefficients the default is flat (uniform); `prior_normal(0, 1)`
+#'   is a common alternative when covariates are standardized.
 #'
 #' @return A list of class `brtps_priors`.
 #' @seealso [prior_pc()] and the other prior constructors.
 #' @export
 #' @examples
-#' brtps_priors(sigma = prior_pc(u = 1, prob = 0.05),
-#'              beta = prior_normal(0, 10))
+#' brtps_priors(sigma = prior_pc(u = 0.5, prob = 0.05),
+#'              beta = prior_normal(0, 1))
 brtps_priors <- function(...) {
   priors <- list(...)
   if (length(priors) && (is.null(names(priors)) || any(names(priors) == ""))) {
