@@ -38,12 +38,17 @@ roughest ones are dropped. In practice this gives
   [TMB](https://github.com/kaskr/adcomp) and sampled with the no-U-turn sampler
   of [SparseNUTS](https://noaa-afsc.github.io/SparseNUTS/).
 
-![Posterior mean and standard deviation of the spatial field](man/figures/README-field-maps-1.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="man/figures/README-hero-dark.png">
+  <img alt="Posterior mean and uncertainty of a spatial field fitted with brtps" src="man/figures/README-hero-light.png">
+</picture>
 
-<sup>Posterior mean of the spatial field (left) and its posterior standard
-deviation (right) for the simulated data set `brtps_sim`, fitted with the code
-in [Quick start](#quick-start). Dots mark the 150 observed locations;
-uncertainty is lowest close to them.</sup>
+<sup>**Left:** posterior mean of the spatial field u(s) for the simulated data
+set `brtps_sim`, with shaded relief and contour lines. **Right:** posterior
+standard deviation; the lines are the zero level of 30 posterior draws, tightly
+bundled where the sign of the field is clear and spread out where it is not.
+Dots mark the 150 observed sites. Fitted with the code in
+[Quick start](#quick-start).</sup>
 
 > **Status:** experimental. The spatial model with a Gaussian response works
 > and has been checked against the authors' own code. Other response families
@@ -120,34 +125,11 @@ ggplot(field, aes(s1, s2, fill = mean)) +
   coord_equal()
 ```
 
-```{r field-maps, echo = FALSE, fig.width = 9, fig.height = 4.1, fig.show = "hide"}
-library(ggplot2)
-lim <- max(abs(field$mean))
-ink <- "#191919"
-ink2 <- "#666666"
-base <- theme_minimal(base_size = 11) +
-  theme(panel.grid = element_blank(),
-        axis.text = element_text(colour = ink2),
-        axis.title = element_text(colour = ink2),
-        plot.title = element_text(colour = ink, face = "bold", size = 12),
-        legend.title = element_text(colour = ink2),
-        legend.text = element_text(colour = ink2),
-        plot.margin = margin(4, 10, 4, 4))
-sites <- geom_point(data = brtps_sim, aes(s1, s2), inherit.aes = FALSE,
-                    shape = 21, size = 1.6, stroke = 0.5,
-                    fill = ink, colour = "#ffffff")
-p_mean <- ggplot(field, aes(s1, s2, fill = mean)) +
-  geom_raster() + sites +
-  scale_fill_gradient2(low = "#257de0", mid = "#efefef", high = "#ec4647",
-                       midpoint = 0, limits = c(-lim, lim), name = "u(s)") +
-  coord_equal(expand = FALSE) +
-  labs(title = "Posterior mean of the field", x = "s1", y = "s2") + base
-p_sd <- ggplot(field, aes(s1, s2, fill = sd)) +
-  geom_raster() + sites +
-  scale_fill_gradient(low = "#cce3fd", high = "#0e3d7e", name = "SD") +
-  coord_equal(expand = FALSE) +
-  labs(title = "Posterior standard deviation", x = "s1", y = "s2") + base
-print(patchwork::wrap_plots(p_mean, p_sd, nrow = 1))
+```{r hero, include = FALSE}
+# Figure at the top of this README (light and dark versions)
+source("dev/readme-hero.R")
+save_hero(hero_plot(fit, "light"), "man/figures/README-hero-light.png")
+save_hero(hero_plot(fit, "dark"), "man/figures/README-hero-dark.png")
 ```
 
 ### Diagnostics and model comparison

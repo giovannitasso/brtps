@@ -32,17 +32,17 @@ gives
   [TMB](https://github.com/kaskr/adcomp) and sampled with the no-U-turn
   sampler of [SparseNUTS](https://noaa-afsc.github.io/SparseNUTS/).
 
-<figure>
-<img src="man/figures/README-field-maps-1.png"
-alt="Posterior mean and standard deviation of the spatial field" />
-<figcaption aria-hidden="true">Posterior mean and standard deviation of
-the spatial field</figcaption>
-</figure>
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="man/figures/README-hero-dark.png">
+<img alt="Posterior mean and uncertainty of a spatial field fitted with brtps" src="man/figures/README-hero-light.png">
+</picture>
 
-<sup>Posterior mean of the spatial field (left) and its posterior
-standard deviation (right) for the simulated data set `brtps_sim`,
-fitted with the code in [Quick start](#quick-start). Dots mark the 150
-observed locations; uncertainty is lowest close to them.</sup>
+<sup>**Left:** posterior mean of the spatial field u(s) for the
+simulated data set `brtps_sim`, with shaded relief and contour lines.
+**Right:** posterior standard deviation; the lines are the zero level of
+30 posterior draws, tightly bundled where the sign of the field is clear
+and spread out where it is not. Dots mark the 150 observed sites. Fitted
+with the code in [Quick start](#quick-start).</sup>
 
 > **Status:** experimental. The spatial model with a Gaussian response
 > works and has been checked against the authors’ own code. Other
@@ -106,7 +106,7 @@ summary(fit)
 #>  Family:  gaussian (identity link)
 #>  Spatial: regTPS, k = 100, M = 82 (95.3% of the prior variance), null space 2 (centred)
 #>  Data:    150 observations
-#>  Engine:  SparseNUTS (dense metric); 4000 draws from 4 chain(s); 15.5 seconds
+#>  Engine:  SparseNUTS (dense metric); 4000 draws from 4 chain(s); 18.3 seconds
 #> 
 #> Regression coefficients:
 #>               mean     sd   q2.5    q50  q97.5 rhat ess_bulk ess_tail
