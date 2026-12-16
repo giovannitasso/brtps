@@ -8,7 +8,9 @@
 #'   * `beta`: every regression coefficient (default [prior_flat()]).
 #'   * `intercept`: the intercept only (default: same as `beta`).
 #'   * `alpha`: the regTPS regularization parameter \eqn{\alpha} (default
-#'     `prior_lognormal(0, 1)`, as in the paper).
+#'     `prior_lognormal_ref(0.75)`, centred at the reference \eqn{\alpha} of
+#'     the truncation rule as in the authors' code; the simulations in the
+#'     paper use `prior_lognormal(0, 1)`).
 #'   * `sigma`: the residual standard deviation of the gaussian family
 #'     (default `prior_pc(u = 1, prob = 0.05)`, the PC prior used in the
 #'     authors' code; the paper's simulations use `u = 0.5`).
@@ -66,6 +68,11 @@ print.brtps_priors <- function(x, ...) {
 #' * `prior_exponential()`, `prior_half_normal()`, `prior_half_cauchy()`,
 #'   `prior_half_t()`, `prior_lognormal()`, `prior_gamma()`: for positive
 #'   parameters.
+#' * `prior_lognormal_ref()`: for `alpha` only. A lognormal prior centred at
+#'   the reference value of the truncation rule,
+#'   \eqn{\log(\alpha_{ref} / \mathrm{median}(v_k > 0))}, as in the authors'
+#'   code. It is the default for `alpha`; the centre is computed from the
+#'   basis when the model is fitted.
 #'
 #' @param mean,sd Mean and standard deviation.
 #' @param df,location,scale Degrees of freedom, location and scale.
@@ -177,6 +184,16 @@ prior_lognormal <- function(meanlog = 0, sdlog = 1) {
 
 #' @rdname priors
 #' @export
+prior_lognormal_ref <- function(sdlog = 0.75) {
+  check_positive(sdlog = sdlog)
+  p <- new_prior("lognormal_ref", 5L, c(NA_real_, sdlog), "positive",
+                 sprintf("lognormal(log(alpha_ref / median(v)), %g)", sdlog))
+  p$ref <- TRUE
+  p
+}
+
+#' @rdname priors
+#' @export
 prior_gamma <- function(shape = 2, rate = 0.1) {
   check_positive(shape = shape, rate = rate)
   new_prior("gamma", 6L, c(shape, rate), "positive", sprintf("gamma(%g, %g)", shape, rate))
@@ -192,7 +209,8 @@ print.brtps_prior <- function(x, ...) {
 }
 
 # Combines user priors with the defaults and turns them into TMB data.
-resolve_priors <- function(priors, family, beta_names, model_priors) {
+resolve_priors <- function(priors, family, beta_names, model_priors,
+                           ref_values = list()) {
   if (is.null(priors)) priors <- brtps_priors()
   if (!inherits(priors, "brtps_priors")) {
     stop("'priors' must be created with brtps_priors().", call. = FALSE)
@@ -208,6 +226,18 @@ resolve_priors <- function(priors, family, beta_names, model_priors) {
   used <- defaults
   used[names(priors)] <- priors
   if (is.null(used$intercept)) used$intercept <- used$beta
+
+  # Priors centred at a value known only once the basis is built
+  for (nm in names(used)) {
+    if (!isTRUE(used[[nm]]$ref)) next
+    if (is.null(ref_values[[nm]])) {
+      stop("prior_lognormal_ref() can only be used for 'alpha'.", call. = FALSE)
+    }
+    centre <- log(ref_values[[nm]])
+    used[[nm]]$par[1] <- centre
+    used[[nm]]$label <- sprintf("lognormal(%.3g, %g), centred at log(alpha_ref / median(v))",
+                                centre, used[[nm]]$par[2])
+  }
 
   check_support <- function(p, name, support) {
     if (!p$support %in% c("any", support)) {

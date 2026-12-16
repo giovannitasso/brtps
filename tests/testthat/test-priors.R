@@ -37,3 +37,20 @@ test_that("priors are resolved with defaults and support checks", {
   r0 <- brtps:::resolve_priors(brtps_priors(), fam, character(0), model_priors)
   expect_equal(dim(r0$tmb$prior_beta_par), c(0L, 3L))
 })
+
+test_that("prior_lognormal_ref() is centred at the reference alpha", {
+  fam <- brtps:::resolve_family(gaussian())
+  r <- brtps:::resolve_priors(brtps_priors(), fam, "x1",
+                              list(alpha = prior_lognormal_ref(0.75)),
+                              ref_values = list(alpha = 0.04))
+  expect_equal(r$tmb$prior_alpha_code, 5L)
+  expect_equal(r$tmb$prior_alpha_par[1:2], c(log(0.04), 0.75))
+  expect_match(format(r$used$alpha), "centred")
+  expect_error(brtps:::resolve_priors(brtps_priors(sigma = prior_lognormal_ref()), fam, "x1",
+                                      list(alpha = prior_lognormal(0, 1)),
+                                      ref_values = list(alpha = 0.04)),
+               "only be used for 'alpha'")
+  fit <- brtps(y ~ x1, data = brtps_sim, model = regtps_s(s1, s2, k_s = 40),
+               engine = "laplace", num_samples = 20, seed = 1)
+  expect_equal(fit$tmb$data$prior_alpha_par[1], log(fit$model_info$basis$alpha_trunc))
+})

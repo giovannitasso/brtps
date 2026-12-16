@@ -2,6 +2,11 @@
 
 ## Changes after the authors' review (December 2026)
 
+* New default prior for `alpha`, `prior_lognormal_ref(0.75)`: a lognormal
+  centred at `log(alpha_ref / median(v))`, as in the authors' code. On the
+  German NO2 data it gives the same PSIS-LOO as `prior_lognormal(0, 1)`, the
+  prior of the paper's simulations, which remains available.
+
 * `regtps_s()` gains `alpha_ref` (default 1). `m_s_trunc` is now the share of
   prior variance to keep, between 0.5 and 1 (default 0.95, as in the authors'
   code); a whole number still sets `M` directly.

@@ -7,7 +7,8 @@ make_obj <- function(priors, sufficient_stats = TRUE) {
   fam <- brtps:::resolve_family(gaussian())
   X <- model.matrix(~ x1 + x2, brtps_sim)
   pri <- brtps:::resolve_priors(priors, fam, colnames(X),
-                                brtps:::model_default_priors(mod))
+                                brtps:::model_default_priors(mod),
+                                ref_values = list(alpha = built$basis$alpha_trunc))
   n <- nrow(brtps_sim)
   dat <- c(list(model = "regtps_s", y = brtps_sim$y, X = X, offset = rep(0, n),
                 size = rep(1, n)),
@@ -48,8 +49,17 @@ expect_same_density <- function(priors, lp_sigma, lp_logalpha, lp_beta) {
 
 test_that("default priors match", {
   rate <- -log(0.05) / 1
+  # default prior on alpha: centred at alpha_ref / median(v) of the basis
+  centre <- log(regtps_basis(brtps_sim$s1, brtps_sim$s2, k = 40, center = TRUE)$alpha_trunc)
   expect_same_density(brtps_priors(),
                       function(s) dexp(s, rate, log = TRUE),
+                      function(la) dnorm(la, centre, 0.75, log = TRUE),
+                      function(b) 0 * b)
+})
+
+test_that("the prior of the paper for alpha matches", {
+  expect_same_density(brtps_priors(alpha = prior_lognormal(0, 1)),
+                      function(s) dexp(s, -log(0.05), log = TRUE),
                       function(la) dnorm(la, 0, 1, log = TRUE),
                       function(b) 0 * b)
 })
@@ -65,7 +75,8 @@ test_that("half-normal, gamma and normal priors match", {
 
 test_that("half-Cauchy, half-t, exponential and Student-t priors match", {
   expect_same_density(
-    brtps_priors(sigma = prior_half_cauchy(1), beta = prior_student_t(3, 0, 2.5)),
+    brtps_priors(sigma = prior_half_cauchy(1), beta = prior_student_t(3, 0, 2.5),
+                 alpha = prior_lognormal(0, 1)),
     function(s) log(2) + dcauchy(s, 0, 1, log = TRUE),
     function(la) dnorm(la, 0, 1, log = TRUE),
     function(b) dt(b / 2.5, 3, log = TRUE) - log(2.5))

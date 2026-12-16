@@ -106,23 +106,23 @@ summary(fit)
 #>  Family:  gaussian (identity link)
 #>  Spatial: regTPS, k = 100, M = 82 (95.3% of the prior variance), null space 2 (centred)
 #>  Data:    150 observations
-#>  Engine:  SparseNUTS (dense metric); 4000 draws from 4 chain(s); 18.3 seconds
+#>  Engine:  SparseNUTS (dense metric); 4000 draws from 4 chain(s); 45.7 seconds
 #> 
 #> Regression coefficients:
 #>               mean     sd   q2.5    q50  q97.5 rhat ess_bulk ess_tail
-#> (Intercept)  1.530 0.0229  1.490  1.530  1.580    1     5210     2760
-#> x1           0.521 0.0266  0.468  0.521  0.572    1     5200     2630
-#> x2          -0.918 0.0455 -1.010 -0.918 -0.829    1     5260     2730
+#> (Intercept)  1.540 0.0230  1.490  1.540  1.580    1     4530     2650
+#> x1           0.519 0.0281  0.464  0.519  0.573    1     4760     2640
+#> x2          -0.920 0.0484 -1.020 -0.920 -0.827    1     4260     2720
 #> 
 #> Hyperparameters:
-#>        mean    sd  q2.5   q50 q97.5 rhat ess_bulk ess_tail
-#> sigma 0.287 0.023 0.246 0.285 0.334    1     1810     2470
-#> alpha 0.908 0.228 0.551 0.876 1.450    1      865     1680
+#>        mean     sd  q2.5   q50 q97.5 rhat ess_bulk ess_tail
+#> sigma 0.279 0.0211 0.242 0.277 0.324    1     2410     2620
+#> alpha 0.449 0.1090 0.264 0.440 0.697    1     1180     1640
 #> 
 #> Priors:
 #>   beta      ~ flat (improper)
 #>   intercept ~ flat (improper)
-#>   alpha     ~ lognormal(0, 1)
+#>   alpha     ~ lognormal(-7.05, 0.75), centred at log(alpha_ref / median(v))
 #>   sigma     ~ PC prior, P(> 1) = 0.05 [exponential(rate = 2.996)]
 ```
 
@@ -142,10 +142,10 @@ grid <- expand.grid(s1 = seq(0, 1, length.out = 60),
                     s2 = seq(0, 1, length.out = 60))
 field <- cbind(grid, predict(fit, newdata = grid, type = "spatial"))
 head(field, 3)
-#>           s1 s2      mean        sd       q2.5       q50    q97.5
-#> 1 0.00000000  0 0.7377019 0.3025421 0.14260994 0.7390994 1.334385
-#> 2 0.01694915  0 0.6675198 0.2932407 0.09307732 0.6677415 1.246602
-#> 3 0.03389831  0 0.5950732 0.2851491 0.04378225 0.5949484 1.155315
+#>           s1 s2      mean        sd        q2.5       q50    q97.5
+#> 1 0.00000000  0 0.7201267 0.3298333  0.07713128 0.7161409 1.383506
+#> 2 0.01694915  0 0.6434595 0.3192648  0.01602399 0.6408577 1.277007
+#> 3 0.03389831  0 0.5646297 0.3098494 -0.05021752 0.5629569 1.168699
 ```
 
 ``` r
@@ -173,14 +173,14 @@ Gaussian approximation at the posterior mode in a second or two.
 
 ## Main options
 
-| Argument           | What it does                                                                                        | Default                   |
-|--------------------|-----------------------------------------------------------------------------------------------------|---------------------------|
-| `regtps_s(s1, s2)` | Coordinates of the spatial field (column names in `data`).                                          | required                  |
-| `k_s`              | Number of thin plate spline basis functions (knots), smaller than the number of distinct locations. | `min(floor(0.95 n), 450)` |
-| `m_s_trunc`        | Share of the prior variance to keep, between 0.5 and 1.                                             | `0.95`                    |
-| `alpha_ref`        | Reference α used only to choose the truncation.                                                     | `1`                       |
-| `priors`           | Priors, for example `brtps_priors(sigma = prior_pc(1, 0.05), alpha = prior_lognormal(0, 1))`.       | as shown                  |
-| `engine`           | `"snuts"` (SparseNUTS), `"tmbstan"` or `"laplace"`.                                                 | `"snuts"`                 |
+| Argument           | What it does                                                                                                                                                                                                                                        | Default                   |
+|--------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------|
+| `regtps_s(s1, s2)` | Coordinates of the spatial field (column names in `data`).                                                                                                                                                                                          | required                  |
+| `k_s`              | Number of thin plate spline basis functions (knots), smaller than the number of distinct locations.                                                                                                                                                 | `min(floor(0.95 n), 450)` |
+| `m_s_trunc`        | Share of the prior variance to keep, between 0.5 and 1.                                                                                                                                                                                             | `0.95`                    |
+| `alpha_ref`        | Reference α used only to choose the truncation.                                                                                                                                                                                                     | `1`                       |
+| `priors`           | Priors set with `brtps_priors()`. The defaults are `sigma = prior_pc(1, 0.05)` and `alpha = prior_lognormal_ref(0.75)`, a lognormal centred at the reference α of the truncation rule; the paper’s simulations use `alpha = prior_lognormal(0, 1)`. | see text                  |
+| `engine`           | `"snuts"` (SparseNUTS), `"tmbstan"` or `"laplace"`.                                                                                                                                                                                                 | `"snuts"`                 |
 
 The formula decides how the mean is handled. With `y ~ 0` the model is
 the one in the paper, where the spline null space {1, s1, s2} carries

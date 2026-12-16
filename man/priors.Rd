@@ -11,6 +11,7 @@
 \alias{prior_half_cauchy}
 \alias{prior_half_t}
 \alias{prior_lognormal}
+\alias{prior_lognormal_ref}
 \alias{prior_gamma}
 \title{Prior distributions}
 \usage{
@@ -31,6 +32,8 @@ prior_half_cauchy(scale = 1)
 prior_half_t(df = 3, scale = 1)
 
 prior_lognormal(meanlog = 0, sdlog = 1)
+
+prior_lognormal_ref(sdlog = 0.75)
 
 prior_gamma(shape = 2, rate = 0.1)
 }
@@ -67,6 +70,11 @@ through \eqn{P(\sigma > u) = prob}. It is an exponential prior with rate
 \item \code{prior_exponential()}, \code{prior_half_normal()}, \code{prior_half_cauchy()},
 \code{prior_half_t()}, \code{prior_lognormal()}, \code{prior_gamma()}: for positive
 parameters.
+\item \code{prior_lognormal_ref()}: for \code{alpha} only. A lognormal prior centred at
+the reference value of the truncation rule,
+\eqn{\log(\alpha_{ref} / \mathrm{median}(v_k > 0))}, as in the authors'
+code. It is the default for \code{alpha}; the centre is computed from the
+basis when the model is fitted.
 }
 }
 \examples{
