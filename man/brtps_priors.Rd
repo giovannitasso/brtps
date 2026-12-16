@@ -13,7 +13,9 @@ family:
 \item \code{beta}: every regression coefficient (default \code{\link[=prior_flat]{prior_flat()}}).
 \item \code{intercept}: the intercept only (default: same as \code{beta}).
 \item \code{alpha}: the regTPS regularization parameter \eqn{\alpha} (default
-\code{prior_lognormal(0, 1)}, as in the paper).
+\code{prior_lognormal_ref(0.75)}, centred at the reference \eqn{\alpha} of
+the truncation rule as in the authors' code; the simulations in the
+paper use \code{prior_lognormal(0, 1)}).
 \item \code{sigma}: the residual standard deviation of the gaussian family
 (default \code{prior_pc(u = 1, prob = 0.05)}, the PC prior used in the
 authors' code; the paper's simulations use \code{u = 0.5}).

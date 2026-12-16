@@ -107,7 +107,8 @@ brtps <- function(formula, data, model, family = gaussian(), priors = brtps_prio
 
   # Spatial basis and priors -----------------------------------------------------
   built <- finish_model(model, built, rows)
-  pri <- resolve_priors(priors, fam, colnames(X), model_default_priors(model))
+  pri <- resolve_priors(priors, fam, colnames(X), model_default_priors(model),
+                        ref_values = list(alpha = built$basis$alpha_trunc))
   check_sigma_scale(priors, fam, y)
 
   # TMB object -----------------------------------------------------------------

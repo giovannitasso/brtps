@@ -155,7 +155,7 @@ approximation at the posterior mode in a second or two.
 | `k_s` | Number of thin plate spline basis functions (knots), smaller than the number of distinct locations. | `min(floor(0.95 n), 450)` |
 | `m_s_trunc` | Share of the prior variance to keep, between 0.5 and 1. | `0.95` |
 | `alpha_ref` | Reference α used only to choose the truncation. | `1` |
-| `priors` | Priors, for example `brtps_priors(sigma = prior_pc(1, 0.05), alpha = prior_lognormal(0, 1))`. | as shown |
+| `priors` | Priors set with `brtps_priors()`. The defaults are `sigma = prior_pc(1, 0.05)` and `alpha = prior_lognormal_ref(0.75)`, a lognormal centred at the reference α of the truncation rule; the paper's simulations use `alpha = prior_lognormal(0, 1)`. | see text |
 | `engine` | `"snuts"` (SparseNUTS), `"tmbstan"` or `"laplace"`. | `"snuts"` |
 
 The formula decides how the mean is handled. With `y ~ 0` the model is the

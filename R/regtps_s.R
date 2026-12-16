@@ -253,7 +253,7 @@ model_default_priors <- function(model) UseMethod("model_default_priors")
 
 #' @export
 model_default_priors.regtps_s <- function(model) {
-  list(alpha = prior_lognormal(0, 1))
+  list(alpha = prior_lognormal_ref(0.75))
 }
 
 # Design matrix of the field at new locations (or at the observed ones).
